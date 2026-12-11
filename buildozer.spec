@@ -17,7 +17,6 @@ android.accept_sdk_license = True
 android.add_src = src
 android.add_resources = res
 android.extra_manifest_application_arguments = extra_manifest.xml
-icon.filename = icon.png
 android.permissions = WRITE_EXTERNAL_STORAGE, READ_EXTERNAL_STORAGE
 android.ndk = 25b
 
