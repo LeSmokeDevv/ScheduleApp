@@ -18,12 +18,8 @@ from kivy.uix.popup import Popup
 from kivy.uix.filechooser import FileChooserListView
 from kivy.utils import get_color_from_hex as H
 
-try:
-    import pytesseract
-    from PIL import Image as PILImage
-    OCR_AVAILABLE = True
-except ImportError:
-    OCR_AVAILABLE = False
+# OCR отключен для стабильной сборки
+OCR_AVAILABLE = False
 
 Window.softinput_mode='below_target'
 Window.clearcolor=(0,0,0,1)
@@ -169,7 +165,7 @@ class ScheduleApp(App):
         if self.tmp['mode'] == 'txt':
             bx.add_widget(self.B('Выбрать TXT файл', self.load_txt, True, size_hint_y=None, height=dp(44)))
         elif self.tmp['mode'] == 'photo':
-            bx.add_widget(self.B('Выбрать фото (OCR)', self.load_photo, True, size_hint_y=None, height=dp(44)))
+            bx.add_widget(self.B('Выбрать фото (OCR) - В РАЗРАБОТКЕ', self.load_photo, True, size_hint_y=None, height=dp(44)))
         bx.add_widget(self.L('Формат буфера: по строке на день, например «Пн: Алгебра, Русский, Физика»',12,size_hint_y=None,height=dp(40)))
         r=BoxLayout(size_hint_y=None,height=dp(44)); r.add_widget(self.L('Время уроков и перемен',16))
         sw=Switch(active=c['show'],size_hint_x=None,width=dp(80)); sw.bind(active=lambda w,v:c.__setitem__('show',v)); r.add_widget(sw); bx.add_widget(r)
@@ -197,24 +193,7 @@ class ScheduleApp(App):
         btn.bind(on_release=load); popup.open()
 
     def load_photo(self, *a):
-        if not OCR_AVAILABLE:
-            Popup(title='Ошибка', content=Label(text='Установите pytesseract и Pillow'), size_hint=(0.8, 0.4)).open()
-            return
-        content = BoxLayout(orientation='vertical')
-        fc = FileChooserListView(filters=['*.png', '*.jpg', '*.jpeg'])
-        content.add_widget(fc)
-        btn = Button(text='Распознать', size_hint_y=None, height=dp(50))
-        content.add_widget(btn)
-        popup = Popup(title='Фото расписания', content=content, size_hint=(0.9, 0.9))
-        def process(instance):
-            if fc.selection:
-                try:
-                    img = PILImage.open(fc.selection[0])
-                    text = pytesseract.image_to_string(img, lang='rus')
-                    self.cfg['days'] = parse(text)
-                    self.save(); self.push(); popup.dismiss(); self.render()
-                except Exception as e: print("Ошибка OCR:", e)
-        btn.bind(on_release=process); popup.open()
+        Popup(title='В разработке', content=Label(text='Распознавание фото будет добавлено в следующем обновлении.'), size_hint=(0.8, 0.4)).open()
 
     def finish(self,*a):
         c=self.cfg; c['grade']=self.tmp['grade'].strip() or 'Класс'
