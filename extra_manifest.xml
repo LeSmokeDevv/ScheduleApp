@@ -1,0 +1,7 @@
+<receiver android:name="com.school.lox.ScheduleWidget" android:exported="true" android:label="Расписание">
+    <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+        <action android:name="com.school.lox.REFRESH"/>
+    </intent-filter>
+    <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/>
+</receiver>
