@@ -18,7 +18,7 @@ from kivy.uix.popup import Popup
 from kivy.uix.filechooser import FileChooserListView
 from kivy.utils import get_color_from_hex as H
 
-OCR_AVAILABLE = False # Отключено для стабильной сборки
+OCR_AVAILABLE = False
 
 Window.softinput_mode='below_target'
 Window.clearcolor=(0,0,0,1)
