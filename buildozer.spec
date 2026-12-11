@@ -6,7 +6,7 @@ source.dir = .
 source.include_exts = py
 source.exclude_dirs = src,res,.github,bin
 version = 1.0
-requirements = python3,kivy==2.3.0,pyjnius,pytesseract,Pillow
+requirements = python3,kivy==2.3.0,pyjnius
 orientation = portrait
 fullscreen = 0
 android.api = 33
