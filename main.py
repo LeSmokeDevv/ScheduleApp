@@ -29,8 +29,8 @@ TH={
 'Океан':dict(c1='#0f2027',c2='#2c5364',tx='#ffffff',ac='#7fd1ff',on='#06222f',cd=(1,1,1,.12),glass=(1,1,1,0.15)),
 'Закат':dict(c1='#ff7e5f',c2='#5b1a8c',tx='#ffffff',ac='#ffe0b2',on='#3b0a45',cd=(1,1,1,.16),glass=(1,1,1,0.2)),
 'Мята':dict(c1='#134e5e',c2='#71b280',tx='#ffffff',ac='#d5fff0',on='#06302b',cd=(1,1,1,.14),glass=(1,1,1,0.15)),
-'Неон':dict(c1='#0d0d0d',c2='#1a1a2e',tx='#e0e0e0',ac='#00ffcc',on='#000000',cd=(0,255,204,.1),glass=(0,255,204,0.1)),
-'Космос':dict(c1='#1a0b2e',c2='#3b1e5c',tx='#e6d5ff',ac='#b388ff',on='#2a0d4a',cd=(179,136,255,.15),glass=(255,255,255,0.12)),
+'Неон':dict(c1='#0d0d0d',c2='#1a1a2e',tx='#e0e0e0',ac='#00ffcc',on='#000000',cd=(0,1,.8,.1),glass=(0,1,.8,0.1)),
+'Космос':dict(c1='#1a0b2e',c2='#3b1e5c',tx='#e6d5ff',ac='#b388ff',on='#2a0d4a',cd=(.7,.53,1,.15),glass=(1,1,1,0.12)),
 }
 DN=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье']
 SH=['Пн','Вт','Ср','Чт','Пт','Сб','Вс']
@@ -81,6 +81,10 @@ class Card(BoxLayout):
 
 class ScheduleApp(App):
     def build(self):
+        try:
+            from android.permissions import request_permissions, Permission
+            request_permissions([Permission.READ_EXTERNAL_STORAGE, Permission.WRITE_EXTERNAL_STORAGE])
+        except Exception: pass
         self.f=os.path.join(self.user_data_dir,'data.json')
         self.cfg={'done':False,'grade':'','theme':'Графит','show':True,'days':[[] for _ in range(7)],'bells':[list(x) for x in BELLS]}
         try: self.cfg.update(json.load(open(self.f,encoding='utf-8')))
@@ -112,7 +116,8 @@ class ScheduleApp(App):
     def push(self):
         c=self.cfg; t=self.t()
         try:
-            json.dump({'c1':t['c1'],'c2':t['c2'],'tx':t['tx'],'ac':t['ac'],'show':c['show'],'days':c['days'],'bells':c['bells'],'names':DN},open(os.path.join(self.user_data_dir,'widget.json'),'w',encoding='utf-8'),ensure_ascii=False)
+            with open(os.path.join(self.user_data_dir,'widget.json'),'w',encoding='utf-8') as wf:
+                json.dump({'c1':t['c1'],'c2':t['c2'],'tx':t['tx'],'ac':t['ac'],'show':c['show'],'days':c['days'],'bells':c['bells'],'names':DN},wf,ensure_ascii=False)
             from jnius import autoclass
             A=autoclass('org.kivy.android.PythonActivity').mActivity
             I=autoclass('android.content.Intent'); CN=autoclass('android.content.ComponentName')
@@ -177,7 +182,8 @@ class ScheduleApp(App):
 
     def load_txt(self, *a):
         content = BoxLayout(orientation='vertical')
-        fc = FileChooserListView(filters=['*.txt'])
+        start = '/storage/emulated/0/Download' if os.path.isdir('/storage/emulated/0/Download') else os.path.expanduser('~')
+        fc = FileChooserListView(filters=['*.txt'], path=start)
         content.add_widget(fc)
         btn = Button(text='Загрузить', size_hint_y=None, height=dp(50))
         content.add_widget(btn)
@@ -185,7 +191,9 @@ class ScheduleApp(App):
         def load(instance):
             if fc.selection:
                 try:
-                    with open(fc.selection[0], 'r', encoding='utf-8') as f: text = f.read()
+                    raw = open(fc.selection[0], 'rb').read()
+                    try: text = raw.decode('utf-8-sig')
+                    except UnicodeDecodeError: text = raw.decode('cp1251', errors='replace')
                     self.cfg['days'] = parse(text)
                     self.save(); self.push(); popup.dismiss(); self.render()
                 except Exception as e: print("Ошибка:", e)
@@ -227,7 +235,7 @@ class ScheduleApp(App):
 
     def tab_today(self,a):
         c=self.cfg; t=self.t(); st,cur,next_subj=self.status()
-        cd=Card(t['glass'],size_hint_y=None,height=dp(90),padding=dp(16)) 
+        cd=Card(t['glass'],orientation='vertical',size_hint_y=None,height=dp(96),padding=dp(16))
         cd.add_widget(self.L(st,19,True,c=H(t['ac'])))
         if next_subj: cd.add_widget(self.L(f"Следующий: {next_subj}", 14, c=H(t['tx'])))
         a.add_widget(cd)
